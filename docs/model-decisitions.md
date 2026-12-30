@@ -15,7 +15,7 @@
 ### Table rules
 
 - status must be between: **saved (DEFAULT)** , **applied** , **rejected** 
-, **interview**, **offer**, **accepted**
+, **interview**, **accepted**
 - created_at DEFAULT NOW()
 - **rejected** and **accepted** are the final statuses, that's why it can't return from this status 
 
