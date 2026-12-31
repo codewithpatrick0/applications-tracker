@@ -1,6 +1,7 @@
+import uuid
 from collections.abc import Sequence
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
 from applications_tracker.dependencies import SessionDep
@@ -37,3 +38,17 @@ def get_applications(session: SessionDep) -> Sequence[Application]:
     applications = session.scalars(stmt).all()
 
     return applications
+
+
+@application_router.get("/{application_id}", response_model=ApplicationRead)
+def get_application_by_id(
+    application_id: uuid.UUID, session: SessionDep
+) -> Application:
+    application = session.get(Application, application_id)
+
+    if application is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Application not found"
+        )
+
+    return application
