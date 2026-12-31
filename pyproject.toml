@@ -8,10 +8,18 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi[standard]>=0.170.3",
+    "psycopg[binary]>=3.3.11",
+    "pydantic-settings>=2.16.4",
     "sqlalchemy>=2.1.10",
 ]
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.8",
+]
