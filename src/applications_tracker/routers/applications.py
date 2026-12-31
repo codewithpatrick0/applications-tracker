@@ -1,9 +1,9 @@
-from typing import Annotated
+from collections.abc import Sequence
 
-from fastapi import APIRouter, Depends, status
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, status
+from sqlalchemy import select
 
-from applications_tracker.db.session import get_session
+from applications_tracker.dependencies import SessionDep
 from applications_tracker.models import Application, StatusRecord
 from applications_tracker.schemas import ApplicationCreate, ApplicationRead
 
@@ -14,7 +14,7 @@ application_router = APIRouter(prefix="/applications", tags=["applications"])
     "", response_model=ApplicationRead, status_code=status.HTTP_201_CREATED
 )
 def create_application(
-    application: ApplicationCreate, session: Annotated[Session, Depends(get_session)]
+    application: ApplicationCreate, session: SessionDep
 ) -> Application:
 
     new_application = Application(**application.model_dump())
@@ -29,3 +29,11 @@ def create_application(
     )
     session.commit()
     return new_application
+
+
+@application_router.get("", response_model=list[ApplicationRead])
+def get_applications(session: SessionDep) -> Sequence[Application]:
+    stmt = select(Application).order_by(Application.created_at.desc())
+    applications = session.scalars(stmt).all()
+
+    return applications
