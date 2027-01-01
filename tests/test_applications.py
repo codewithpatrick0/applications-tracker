@@ -62,7 +62,7 @@ def test_create_application_rejects_missing_company(application_data, client):
 
 @pytest.mark.parametrize(
     "invalid_field",
-    [{"status": "rejected"}, {"application_link": "hola"}],
+    [{"status": "rejected"}, {"application_link": "not-a-url"}],
     ids=["status", "link"],
 )
 def test_create_application_rejects_invalid_field(
@@ -89,7 +89,7 @@ def test_get_application_by_id_returns_404(client):
     assert response.json() == {"detail": "Application not found"}
 
 
-@pytest.mark.parametrize("application_id", ["hola", 2, "123456"])
+@pytest.mark.parametrize("application_id", ["not-a-id", 2, "123456"])
 def test_get_application_by_id_returns_422(client, application_id):
 
     response = client.get(f"/applications/{application_id}")
