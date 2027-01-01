@@ -9,6 +9,7 @@ from pydantic import (
     Field,
     HttpUrl,
     PlainSerializer,
+    field_validator,
 )
 
 from applications_tracker.enums import ApplicationStatus
@@ -25,6 +26,15 @@ class ApplicationCreate(BaseModel):
     description: str | None = None
     company: str = Field(min_length=1, max_length=50)
     application_link: UrlStr | None = None
+
+    @field_validator("title")
+    @classmethod
+    def validate_title_is_not_only_number(cls, title: str) -> str:
+        if title.strip().isdigit():
+            raise ValueError("Title can't contain only numbers")
+        return title
+
+    # PENDING: VALUES LIKE "12 34" OR "12.5" STILL PASS
 
 
 class ApplicationRead(BaseModel):
