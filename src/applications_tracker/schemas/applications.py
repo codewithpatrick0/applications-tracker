@@ -47,3 +47,9 @@ class ApplicationRead(BaseModel):
     status: ApplicationStatus
     application_link: str | None
     created_at: datetime
+
+
+class ApplicationChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    # For now, only status
+    status: ApplicationStatus
