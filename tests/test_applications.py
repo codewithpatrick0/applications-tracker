@@ -52,6 +52,27 @@ def test_create_application_rejects_invalid_title(application_data, client, titl
     assert response.status_code == 422
 
 
+def test_create_application_rejects_missing_company(application_data, client):
+    del application_data["company"]
+
+    response = client.post("/applications", json=application_data)
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "invalid_field",
+    [{"status": "rejected"}, {"application_link": "hola"}],
+    ids=["status", "link"],
+)
+def test_create_application_rejects_invalid_field(
+    application_data, client, invalid_field
+):
+    response = client.post("/applications", json={**application_data, **invalid_field})
+
+    assert response.status_code == 422
+
+
 def test_get_application_by_id(client, make_application):
     application = make_application()
 
