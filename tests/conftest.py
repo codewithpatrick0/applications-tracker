@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,6 +9,7 @@ from applications_tracker.config import settings
 from applications_tracker.db.base import Base
 from applications_tracker.db.session import get_session
 from applications_tracker.main import app
+from applications_tracker.models import Application
 
 
 @pytest.fixture(scope="session")
@@ -48,3 +49,25 @@ def client(session: Session) -> Iterator[TestClient]:
         yield test_client
 
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def application_data() -> dict[str, str]:
+    return {
+        "title": "Backend Junior Test",
+        "description": "Python Test",
+        "company": "Anthropic",
+        "application_link": "https://example.com/jobs/test",
+    }
+
+
+@pytest.fixture
+def make_application(application_data, session) -> Callable[..., Application]:
+    def _make_application(**overrides):
+        application = Application(**{**application_data, **overrides})
+
+        session.add(application)
+        session.flush()
+        return application
+
+    return _make_application
