@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -48,4 +49,27 @@ def test_list_applications_returns_applications(client, make_application):
 def test_create_application_rejects_invalid_title(application_data, client, title):
     response = client.post("/applications", json={**application_data, "title": title})
 
+    assert response.status_code == 422
+
+
+def test_get_application_by_id(client, make_application):
+    application = make_application()
+
+    response = client.get(f"/applications/{application.id}")
+
+    assert response.status_code == 200
+    assert response.json()["id"] == str(application.id)
+
+
+def test_get_application_by_id_returns_404(client):
+    response = client.get(f"/applications/{uuid.uuid7()}")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Application not found"}
+
+
+@pytest.mark.parametrize("application_id", ["hola", 2, "123456"])
+def test_get_application_by_id_returns_422(client, application_id):
+
+    response = client.get(f"/applications/{application_id}")
     assert response.status_code == 422
